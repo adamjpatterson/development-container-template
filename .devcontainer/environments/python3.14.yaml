@@ -1,0 +1,52 @@
+name: python3.14
+
+channels:
+  - conda-forge
+  - nodefaults
+
+dependencies:
+  # Python & Core Environment
+  - python=3.14
+  - conda-forge::ipykernel
+  - conda-forge::pip
+
+  # Jupyter & Interactive Widgets
+  - conda-forge::jupyter
+  - conda-forge::ipywidgets
+  - conda-forge::tqdm
+  - conda-forge::python-kaleido
+
+  # Data Science & Analysis
+  - conda-forge::numpy
+  - conda-forge::scipy
+  - conda-forge::scikit-learn
+  - conda-forge::statsmodels
+  - conda-forge::pandas
+  - conda-forge::openpyxl
+  - conda-forge::xlrd
+  - conda-forge::pyarrow
+  - conda-forge::matplotlib
+  - conda-forge::plotly
+  - conda-forge::altair
+  - conda-forge::seaborn
+  - conda-forge::vl-convert-python
+
+  # Local SQL, HTTP, and HTML
+  - conda-forge::duckdb
+  - conda-forge::sqlalchemy
+  - conda-forge::requests
+  - conda-forge::beautifulsoup4
+  - conda-forge::lxml
+
+  # Documents, Images, and Configuration
+  - conda-forge::pillow
+  - conda-forge::pypdf
+  - conda-forge::python-docx
+  - conda-forge::pyyaml
+
+  # Formatting, Linting, Testing, and Packaging
+  - conda-forge::black
+  - conda-forge::ruff
+  - conda-forge::pytest
+  - conda-forge::pytest-cov
+  - conda-forge::python-build

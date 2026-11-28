@@ -1,0 +1,17 @@
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+
+# Test coverage output
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Jupyter autosave checkpoints
+.ipynb_checkpoints/
+
+# Node dependencies
+node_modules/

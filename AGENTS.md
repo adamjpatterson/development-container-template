@@ -1,0 +1,39 @@
+# Working in this repository
+
+This repository configures a Fedora development container; it has no application
+build. Keep the Dockerfile package inventory and setup instructions in README.md
+consistent with configuration changes.
+
+## Python
+
+Use `conda run --no-capture-output -n python3.14 python ...` for Python commands.
+The default command-line Python may belong to Conda's base environment. VS Code's
+configured interpreter is `/home/vscode/.conda/envs/python3.14/bin/python`.
+Manage shared dependencies in `.devcontainer/environments/python3.14.yaml`.
+
+## Validation
+
+Run from the repository root:
+
+```bash
+shellcheck .devcontainer/*.sh
+for script in .devcontainer/*.sh; do bash -n "$script" || exit 1; done
+git diff --check
+bash .devcontainer/verify.sh
+```
+
+The verification script checks installed packages, shell initialization, Python
+dependencies, Jupyter kernel execution, and chart exports. It creates temporary
+files and removes them afterward. It needs a configured container and does not
+install packages or access credentials. A full image rebuild requires a container
+engine on the host.
+
+## Container conventions
+
+- `post-create.sh` updates every environment YAML and resolves paths from its location.
+- Preserve the persistent home and existing user settings.
+- Keep nvm outside the persistent home; its startup hook must also work with an
+  existing `.bashrc` that does not source `/etc/bashrc`.
+- Do not print mounted authentication files or include credentials in checks.
+- Authentication mounts are opt-in; keep the default configuration usable without
+  host Codex or Claude files.
