@@ -183,7 +183,8 @@ with repositories and tools you trust.
 | `AGENTS.md` | Guidance for coding agents working on this template |
 
 Setup creates or updates one environment per `.devcontainer/environments/*.yaml`
-file, using the filename as the environment name. If you rename the default
+file with `conda env update --prune`, which also creates missing environments,
+using the filename as the environment name. If you rename the default
 environment, update its YAML name, the VS Code interpreter path, verification
 commands, and `AGENTS.md` together.
 

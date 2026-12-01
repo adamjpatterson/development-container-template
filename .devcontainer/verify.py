@@ -17,6 +17,10 @@ interpreter = config["customizations"]["vscode"]["settings"][
 assert Path(interpreter).resolve() == Path(sys.executable).resolve()
 
 install = Path(".devcontainer/Dockerfile").read_text().split("RUN dnf install", 1)[1]
+# Docker ignores full-line comments inside continued instructions.
+install = "\n".join(
+    line for line in install.splitlines() if not line.lstrip().startswith("#")
+)
 packages = [
     word
     for word in install.split("&&", 1)[0].replace("\\", " ").split()
