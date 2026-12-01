@@ -93,8 +93,8 @@ version built into the container, edit `NODE_VERSION` in the Dockerfile and rebu
 
 ## Set your Git identity
 
-If Git already has your name and email in the container, setup preserves them.
-Otherwise, configure them before making commits:
+Setup preserves your existing global Git name and email in the container.
+To set or change them, run:
 
 ```bash
 git config --global user.name "Your Name"
@@ -179,8 +179,14 @@ with repositories and tools you trust.
 | `.devcontainer/devcontainer.json` | VS Code settings, extensions, mounts, and setup command |
 | `.devcontainer/environments/python3.14.yaml` | Python environment dependencies |
 | `.devcontainer/post-create.sh` | Git defaults, shell initialization, and environment creation/update |
-| `.devcontainer/verify.sh` | Functional container checks |
+| `.devcontainer/nvm-init.sh` | Loads nvm in interactive Bash shells |
+| `.devcontainer/verify.sh` | Checks Node, npm, Chromium, nvm, and Python dependency consistency; runs `verify.py` |
+| `.devcontainer/verify.py` | Checks Fedora packages, Python imports, data/document operations, chart exports, and Jupyter execution |
 | `AGENTS.md` | Guidance for coding agents working on this template |
+
+Run `bash .devcontainer/verify.sh` to perform both shell and Python checks. It
+selects the Python 3.14 Conda environment automatically; you do not need to run
+`verify.py` separately.
 
 Setup creates or updates one environment per `.devcontainer/environments/*.yaml`
 file with `conda env update --prune`, which also creates missing environments,
@@ -192,9 +198,10 @@ The Dockerfile pins nvm by version and Git commit. Update both `NVM_VERSION` and
 `NVM_COMMIT` when changing nvm. nvm checks downloaded Node archive checksums.
 
 Miniconda is downloaded from Anaconda over HTTPS using its `latest` installer URL,
-without a pinned version or separate checksum verification. The Fedora image tag
-and most Conda dependencies are also unpinned, so rebuilds may resolve different
-versions. Run verification after rebuilding; it is a functional check, not a
+without a pinned version or separate checksum verification. Fedora is pinned to
+release 44, but its image is not pinned by digest; most Conda package versions
+are also unpinned. Rebuilds may therefore resolve different package versions.
+Run verification after rebuilding; it is a functional check, not a
 vulnerability scan.
 
 The container uses Fedora 44 independently of the host OS. Its user is `vscode`,
@@ -202,7 +209,6 @@ and Dev Containers adjusts the UID to match the host. Installers support x86_64
 and aarch64; the complete configuration has been exercised on x86_64 only.
 
 ### System tools
-
 
 Packages come from Fedora repositories with RPM signature checking enabled.
 Optional weak dependencies are omitted and the package cache is cleaned.
