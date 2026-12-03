@@ -1,0 +1,19 @@
+@prefix kg: <urn:devcontainer:> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+kg:repository a kg:Concept ; rdfs:label "Fedora development container template" ;
+    rdfs:comment "Development environment configuration with no application build." ;
+    kg:contains kg:contributorGuidance, kg:licensing, kg:ignoredOutputs ;
+    kg:enables kg:development .
+kg:contributorGuidance a kg:Concept ; rdfs:label "Setup and agent guidance" ;
+    rdfs:comment "README documents container startup, packages, persistence and optional authentication mounts. AGENTS requires catalog loading followed by relevant modules and dependencies, source verification, and graph maintenance." ;
+    kg:uses kg:postCreate, kg:validation ; kg:source <../README.md>, <../AGENTS.md> .
+kg:licensing a kg:Concept ; rdfs:label "Repository MIT license" ;
+    rdfs:comment "Repository license grants reuse subject to retaining its copyright and permission notice; includes a warranty disclaimer." ; kg:source <../LICENSE> .
+kg:ignoredOutputs a kg:Concept ; rdfs:label "Generated files excluded from Git" ;
+    rdfs:comment "Ignores Python bytecode, Ruff and pytest caches, coverage outputs, Jupyter checkpoints and node_modules. Bundled skills and knowledge graphs are not excluded." ; kg:source <../.gitignore> .
+<../README.md> a kg:Source ; rdfs:label "User setup documentation" .
+<../AGENTS.md> a kg:Source ; rdfs:label "Agent instructions" .
+<../LICENSE> a kg:Source ; rdfs:label "Repository license" .
+<../.gitignore> a kg:Source ; rdfs:label "Git exclusions" .

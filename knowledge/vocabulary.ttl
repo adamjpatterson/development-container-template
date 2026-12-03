@@ -1,0 +1,44 @@
+@prefix kg: <urn:devcontainer:> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+kg:Concept a rdfs:Class ;
+    rdfs:comment "A configuration concept, capability, or lifecycle step grounded in repository sources." .
+
+kg:Source a rdfs:Class ;
+    rdfs:comment "A repository file supporting graph claims; follow its relative IRI for full contents." ;
+    rdfs:subClassOf kg:Concept .
+
+kg:checks a rdf:Property ;
+    rdfs:comment "Verifies aspects of the target configuration or capability." ;
+    rdfs:domain kg:Concept .
+
+kg:configures a rdf:Property ;
+    rdfs:comment "Sets up the target concept." ;
+    rdfs:domain kg:Concept .
+
+kg:contains a rdf:Property ;
+    rdfs:comment "Groups a source or concept within a larger configuration." ;
+    rdfs:domain kg:Concept .
+
+kg:enables a rdf:Property ;
+    rdfs:comment "Provides the target capability." ;
+    rdfs:domain kg:Concept .
+
+kg:invokes a rdf:Property ;
+    rdfs:comment "Runs a lifecycle step or verification program." ;
+    rdfs:domain kg:Concept .
+
+kg:preserves a rdf:Property ;
+    rdfs:comment "Retains existing state or settings while configuring the container." ;
+    rdfs:domain kg:Concept .
+
+kg:source a rdf:Property ;
+    rdfs:comment "Links a concept to a file that supports its description." ;
+    rdfs:domain kg:Concept ;
+    rdfs:range kg:Source .
+
+kg:uses a rdf:Property ;
+    rdfs:comment "Depends on or consumes another concept during operation." ;
+    rdfs:domain kg:Concept .
+

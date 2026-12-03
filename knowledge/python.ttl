@@ -1,0 +1,78 @@
+@prefix kg: <urn:devcontainer:> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+kg:repository a kg:Concept ;
+    kg:contains <../.devcontainer/environments/python3.14.yaml>,
+        kg:charts,
+        kg:data,
+        kg:development,
+        kg:documents,
+        kg:editor,
+        kg:jupyter,
+        kg:python,
+        kg:quality .
+
+kg:development a kg:Concept ;
+    rdfs:label "Development capabilities" ;
+    kg:uses kg:editor,
+        kg:fedora,
+        kg:node,
+        kg:python,
+        kg:systemPackages .
+
+kg:charts a kg:Concept ;
+    rdfs:label "Chart generation and export" ;
+    rdfs:comment "Matplotlib, Plotly, Altair and Seaborn provide plotting; python-kaleido and vl-convert-python support static rendering. Chromium is installed for browser-backed exports. Verification renders Matplotlib PNG and Plotly PNG/SVG/PDF, checking sizes and PNG integrity." ;
+    kg:uses kg:systemPackages ;
+    kg:source <../.devcontainer/Dockerfile>,
+        <../.devcontainer/environments/python3.14.yaml>,
+        <../.devcontainer/verify.py> .
+
+kg:data a kg:Concept ;
+    rdfs:label "Data analysis and storage" ;
+    rdfs:comment "NumPy, SciPy, scikit-learn, statsmodels and pandas support analysis; openpyxl, xlrd and PyArrow support spreadsheet/columnar data. DuckDB and SQLAlchemy support SQL; requests, BeautifulSoup and lxml support HTTP/HTML. Smoke checks round-trip Excel/Parquet and aggregate a DataFrame in DuckDB." ;
+    kg:source <../.devcontainer/environments/python3.14.yaml>,
+        <../.devcontainer/verify.py> .
+
+kg:documents a kg:Concept ;
+    rdfs:label "Documents, images and configuration" ;
+    rdfs:comment "Pillow, pypdf, python-docx and PyYAML support images, PDFs, Word documents and YAML. Verification round-trips a Word paragraph and verifies an exported PNG." ;
+    kg:source <../.devcontainer/environments/python3.14.yaml>,
+        <../.devcontainer/verify.py> .
+
+kg:editor a kg:Concept ;
+    rdfs:label "VS Code tooling and interpreter" ;
+    rdfs:comment "Interpreter is /home/vscode/.conda/envs/python3.14/bin/python. Extensions provide Python, Pylance, Jupyter, Black, Prettier, Claude Code and OpenAI ChatGPT. Prettier formats JSON/JSONC; Black formats Python/notebooks." ;
+    kg:source <../.devcontainer/devcontainer.json> ;
+    kg:uses kg:jupyter,
+        kg:python .
+
+kg:quality a kg:Concept ;
+    rdfs:label "Python formatting, testing and packaging tools" ;
+    rdfs:comment "Environment includes pip, Black, Ruff, pytest, pytest-cov and python-build. Verification imports declared packages using explicit package-to-module mappings and runs Ruff's version command." ;
+    kg:source <../.devcontainer/environments/python3.14.yaml>,
+        <../.devcontainer/verify.py> .
+
+kg:jupyter a kg:Concept ;
+    rdfs:label "Notebooks and widgets" ;
+    rdfs:comment "Jupyter, ipykernel, ipywidgets and tqdm support interactive work. Verification starts a kernel, executes Python 3.14 and widget imports, and checks widget creation; visual notebook widget behavior needs manual checking." ;
+    kg:source <../.devcontainer/environments/python3.14.yaml>,
+        <../.devcontainer/verify.py> .
+
+kg:python a kg:Concept ;
+    rdfs:label "Shared Python 3.14 environment" ;
+    rdfs:comment "Environment python3.14 uses conda-forge and nodefaults. Shared dependencies belong in its YAML; invoke Python through conda run --no-capture-output -n python3.14 python." ;
+    kg:uses kg:conda,
+        kg:home ;
+    kg:enables kg:charts,
+        kg:data,
+        kg:documents,
+        kg:jupyter,
+        kg:quality ;
+    kg:source <../.devcontainer/environments/python3.14.yaml>,
+        <../.devcontainer/post-create.sh> .
+
+<../.devcontainer/environments/python3.14.yaml> a kg:Source ;
+    rdfs:label "Shared Python environment specification" ;
+    kg:configures kg:python .
+

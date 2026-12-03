@@ -1,0 +1,77 @@
+@prefix kg: <urn:devcontainer:> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+kg:repository a kg:Concept ;
+    kg:contains kg:graphSkill .
+
+<../.agents/skills/semantic-knowledge-graph-codex/LICENSE> a kg:Source .
+
+<../.agents/skills/semantic-knowledge-graph-codex/SKILL.md> a kg:Source .
+
+<../.agents/skills/semantic-knowledge-graph-codex/agents/openai.yaml> a kg:Source .
+
+<../.agents/skills/semantic-knowledge-graph-codex/assets/viewer.html> a kg:Source .
+
+<../.agents/skills/semantic-knowledge-graph-codex/references/construction-template.md> a kg:Source .
+
+<../.agents/skills/semantic-knowledge-graph-codex/references/modular-graphs.md> a kg:Source .
+
+<../.agents/skills/semantic-knowledge-graph-codex/references/update-graph.md> a kg:Source .
+
+<../.agents/skills/semantic-knowledge-graph-codex/references/visualization-template.md> a kg:Source .
+
+<../.agents/skills/semantic-knowledge-graph-codex/references/visualization-tools.md> a kg:Source .
+
+<../.agents/skills/semantic-knowledge-graph-codex/requirements.txt> a kg:Source .
+
+<../.agents/skills/semantic-knowledge-graph-codex/scripts/export_graph.py> a kg:Source .
+
+<../.agents/skills/semantic-knowledge-graph-codex/scripts/graph_io.py> a kg:Source .
+
+<../.agents/skills/semantic-knowledge-graph-codex/scripts/validate_graph.py> a kg:Source .
+
+kg:graphSkill a kg:Concept ;
+    rdfs:label "Semantic knowledge graph skill v0.6.3" ;
+    rdfs:comment "Bundled Codex skill constructs, updates, validates and visualizes source-grounded Turtle graphs. Defaults to KNOWLEDGE.ttl; modular output uses a catalog and knowledge directory. Agent instructions remain in AGENTS.md." ;
+    kg:contains kg:graphConstruction,
+        kg:graphUpdate,
+        kg:graphValidation,
+        kg:graphVisualization ;
+    kg:source <../.agents/skills/semantic-knowledge-graph-codex/LICENSE>,
+        <../.agents/skills/semantic-knowledge-graph-codex/SKILL.md>,
+        <../.agents/skills/semantic-knowledge-graph-codex/agents/openai.yaml> .
+
+kg:graphUpdate a kg:Concept ;
+    rdfs:label "Source-based graph maintenance" ;
+    rdfs:comment "Reviews additions and removals within recorded scope, applies current construction guidance including later improvements, preserves meaningful identifiers and headers, repairs obsolete claims, and validates changed graphs." ;
+    kg:source <../.agents/skills/semantic-knowledge-graph-codex/references/update-graph.md> ;
+    kg:uses kg:graphConstruction,
+        kg:graphValidation .
+
+kg:graphVisualization a kg:Concept ;
+    rdfs:label "Offline graph exports" ;
+    rdfs:comment "Exports HTML, SVG, Mermaid and Markdown. For a combined modular view, explicit --modules inputs supply the union; catalog metadata is excluded. HTML offers search and neighborhoods." ;
+    kg:source <../.agents/skills/semantic-knowledge-graph-codex/assets/viewer.html>,
+        <../.agents/skills/semantic-knowledge-graph-codex/references/visualization-template.md>,
+        <../.agents/skills/semantic-knowledge-graph-codex/references/visualization-tools.md>,
+        <../.agents/skills/semantic-knowledge-graph-codex/scripts/export_graph.py> ;
+    kg:uses kg:graphIO .
+
+kg:graphConstruction a kg:Concept ;
+    rdfs:label "Graph construction and modular organization" ;
+    rdfs:comment "Records resource and scope headers, concise source links and RDF Schema vocabulary. Modules share stable IRIs; catalog distinguishes definition dependencies from optional context." ;
+    kg:source <../.agents/skills/semantic-knowledge-graph-codex/references/construction-template.md>,
+        <../.agents/skills/semantic-knowledge-graph-codex/references/modular-graphs.md> .
+
+kg:graphIO a kg:Concept ;
+    rdfs:label "Local graph loading and shared identity" ;
+    rdfs:comment "Preserves literal spellings, canonicalizes blank nodes and unions explicit module files with blank nodes scoped per input. Source links are not followed automatically." ;
+    kg:source <../.agents/skills/semantic-knowledge-graph-codex/scripts/graph_io.py> .
+
+kg:graphValidation a kg:Concept ;
+    rdfs:label "Structural RDF validation" ;
+    rdfs:comment "Python and RDFLib parse local Turtle, check resource connectivity and optionally undefined namespace terms. Does not certify factual accuracy or load external imports. Catalog and each module are checked separately." ;
+    kg:source <../.agents/skills/semantic-knowledge-graph-codex/requirements.txt>,
+        <../.agents/skills/semantic-knowledge-graph-codex/scripts/validate_graph.py> ;
+    kg:uses kg:graphIO .
+

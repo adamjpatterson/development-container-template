@@ -1,0 +1,56 @@
+@prefix kg: <urn:devcontainer:> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+kg:repository a kg:Concept ;
+    kg:contains <../.devcontainer/verify.py>,
+        <../.devcontainer/verify.sh>,
+        kg:validation,
+        kg:verification .
+
+kg:validation a kg:Concept ;
+    rdfs:label "Repository validation workflow" ;
+    rdfs:comment "From repository root run ShellCheck, bash -n for each shell script, git diff --check, then bash .devcontainer/verify.sh. A full image rebuild requires a host container engine." ;
+    kg:invokes kg:verification .
+
+<../.devcontainer/verify.sh> a kg:Source ;
+    rdfs:label "Verification entry point" ;
+    kg:checks kg:charts,
+        kg:node,
+        kg:nvm,
+        kg:quality,
+        kg:shell ;
+    kg:configures kg:verification ;
+    kg:invokes <../.devcontainer/verify.py> ;
+    kg:uses kg:conda .
+
+<../.devcontainer/verify.py> a kg:Source ;
+    rdfs:label "Python smoke checks" ;
+    kg:checks kg:charts,
+        kg:data,
+        kg:documents,
+        kg:editor,
+        kg:jupyter,
+        kg:python,
+        kg:quality,
+        kg:systemPackages ;
+    kg:uses <../.devcontainer/Dockerfile>,
+        <../.devcontainer/devcontainer.json>,
+        <../.devcontainer/environments/python3.14.yaml> .
+
+kg:verification a kg:Concept ;
+    rdfs:label "Configured-container smoke verification" ;
+    rdfs:comment "Checks Node, npm, Chromium, interactive nvm version/current/writeability, pip dependency consistency, Python version and editor interpreter match, installed RPM inventory, Python imports, data/document/chart operations and Jupyter execution. Uses temporary outputs and cleanup; needs the configured container and installs no packages or credentials." ;
+    kg:checks kg:charts,
+        kg:data,
+        kg:documents,
+        kg:editor,
+        kg:jupyter,
+        kg:node,
+        kg:nvm,
+        kg:python,
+        kg:quality,
+        kg:shell,
+        kg:systemPackages ;
+    kg:source <../.devcontainer/verify.py>,
+        <../.devcontainer/verify.sh> .
+
