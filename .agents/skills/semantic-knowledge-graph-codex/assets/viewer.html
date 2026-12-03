@@ -24,9 +24,14 @@ function updateTransform(){viewport.setAttribute('transform',`translate(${transf
 function xmlSafeText(text){return text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/gu,char=>'\\u'+char.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'))}
 function bounds(points){let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const p of points){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y)}return {minX,maxX,minY,maxY}}
 function fit(){if(!shown.length)return;const box=svg.getBoundingClientRect(),pts=shown.map(n=>positions.get(n.id)),{minX,maxX,minY,maxY}=bounds(pts),local=['overview','neighbors'].includes($('mode').value),margin=local?Math.min(250,box.width*0.23):40;transform.k=Math.max(0.0001,Math.min(1.5,Math.max(20,box.width-margin*2)/Math.max(maxX-minX,1),Math.max(20,box.height-160)/Math.max(maxY-minY,1)));transform.x=(box.width-(maxX+minX)*transform.k)/2;transform.y=(box.height-(maxY+minY)*transform.k)/2;updateTransform()}
+function edgeElement(a,b,p,mode){
+ const s=positions.get(a),t=positions.get(b),attrs={class:'edge','stroke-width':mode==='all'||mode==='resources'?0.8:1.5,'stroke-opacity':mode==='all'||mode==='resources'?0.16:0.65,'marker-end':'url(#arrow)'};
+ const edge=a===b?element('path',{...attrs,d:`M ${s.x-8} ${s.y-5} C ${s.x-55} ${s.y-70}, ${s.x+55} ${s.y-70}, ${s.x+8} ${s.y-5}`}):element('line',{...attrs,x1:s.x,y1:s.y,x2:t.x,y2:t.y});
+ edge.append(element('title',{},p));return edge
+}
 function render(){
  const mode=$('mode').value;let ids;
- if(mode==='neighbors'&&selected!==null){ids=new Set([selected]);for(const i of adjacency[selected]){const [a,b,p]=edges[i];if(nodes[a].kind!=='Literal'&&nodes[b].kind!=='Literal'){ids.add(a);ids.add(b)}}}
+ if(mode==='neighbors'&&selected!==null){ids=new Set([selected]);for(const i of adjacency[selected]){const [a,b,p]=edges[i];if(nodes[selected].kind==='Literal'||(nodes[a].kind!=='Literal'&&nodes[b].kind!=='Literal')){ids.add(a);ids.add(b)}}}
  else if(mode==='overview'||mode==='neighbors')ids=new Set(nodes.filter(n=>n.kind!=='Literal').sort((a,b)=>adjacency[b.id].length-adjacency[a.id].length||a.id-b.id).slice(0,60).map(n=>n.id));
  else ids=new Set(nodes.filter(n=>mode==='all'||n.kind!=='Literal').map(n=>n.id));
  if(!ids.size&&mode!=='all'&&mode!=='resources')ids=new Set(nodes.filter(n=>n.kind!=='Literal').sort((a,b)=>adjacency[b.id].length-adjacency[a.id].length||a.id-b.id).slice(0,60).map(n=>n.id));
@@ -38,9 +43,8 @@ function render(){
   rest.forEach((n,i)=>{const ring=Math.floor(i/perRing),start=ring*perRing,count=Math.min(perRing,rest.length-start),angle=(i-start)*2*Math.PI/count-Math.PI/2,radius=(mode==='neighbors'?300:450)+ring*350;positions.set(n.id,{x:Math.cos(angle)*radius,y:Math.sin(angle)*radius})});
  }else shown.forEach(n=>positions.set(n.id,{x:n.x,y:n.y}));
  viewport.replaceChildren();const lines=element('g'),dots=element('g');viewport.append(lines,dots);
- for(const[a,b,p]of shownEdges){const s=positions.get(a),t=positions.get(b),line=element('line',{x1:s.x,y1:s.y,x2:t.x,y2:t.y,class:'edge','stroke-width':mode==='all'||mode==='resources'?0.8:1.5,'stroke-opacity':mode==='all'||mode==='resources'?0.16:0.65,'marker-end':'url(#arrow)'});line.append(element('title',{},p));lines.append(line);
+ for(const[a,b,p]of shownEdges)lines.append(edgeElement(a,b,p,mode));
 
- }
  for(const n of shown){const p=positions.get(n.id),g=element('g',{class:'node','data-id':n.id});g.append(element('title',{},n.label+'\n'+n.term));g.append(element('circle',{cx:p.x,cy:p.y,r:n.id===selected?12:(shown.length>500?5:8),fill:n.color,stroke:n.id===selected?'#172033':'#fff','stroke-width':n.id===selected?3:1}));
   const text=element('text',{x:p.x+(p.x<0?-13:13),y:p.y+4,'text-anchor':p.x<0?'end':'start','font-size':shown.length>500?9:13},compact(n));g.append(text);g.addEventListener('click',()=>select(n.id));dots.append(g)
  }
@@ -56,7 +60,13 @@ function zoomScale(current,factor){return Math.min(30,Math.max(0.0001,current*fa
 function zoom(f,x=svg.clientWidth/2,y=svg.clientHeight/2){const k=zoomScale(transform.k,f),ratio=k/transform.k;transform.x=x-(x-transform.x)*ratio;transform.y=y-(y-transform.y)*ratio;transform.k=k;updateTransform()}
 $('zoomIn').onclick=()=>zoom(1.5);$('zoomOut').onclick=()=>zoom(1/1.5);svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(Math.exp(-e.deltaY*0.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 let drag=null,moved=false;svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,tx:transform.x,ty:transform.y};moved=false});svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4){moved=true;svg.setPointerCapture(e.pointerId)}transform.x=drag.tx+dx;transform.y=drag.ty+dy;updateTransform()});svg.addEventListener('pointerup',()=>drag=null);svg.addEventListener('pointercancel',()=>drag=null);svg.addEventListener('click',e=>{if(moved){e.stopPropagation();moved=false}},true);
-$('export').addEventListener('click',()=>{if(!shown.length)return;const clone=svg.cloneNode(true),pts=shown.map(n=>positions.get(n.id)),{minX,maxX,minY,maxY}=bounds(pts),x=minX-150,y=minY-80,w=maxX-x+250,h=maxY-y+100;clone.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);clone.setAttribute('width',Math.ceil(w));clone.setAttribute('height',Math.ceil(h));clone.querySelector('#viewport').removeAttribute('transform');for(const text of clone.querySelectorAll('.node text')){text.setAttribute('font-size',shown.length>500?9:13);text.style.display=''}const style=element('style',{},'.edge{stroke:#b8c4d4;fill:none}text{font-family:system-ui,sans-serif;fill:#172033}');clone.prepend(style);const desc=element('desc',{},`${shown.length} nodes and ${shownEdges.length} edges from ${data.title}`);clone.prepend(desc);const url=URL.createObjectURL(new Blob([xmlSafeText(new XMLSerializer().serializeToString(clone))],{type:'image/svg+xml'})),a=document.createElement('a');a.href=url;a.download='knowledge-graph-view.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+// Measure the export at its final font size, including labels and curved edges.
+function sizeExport(clone){
+ const host=document.createElement('div');host.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none';host.append(clone);document.body.append(host);
+ try{const box=clone.querySelector('#viewport').getBBox(),padding=20;clone.setAttribute('viewBox',`${box.x-padding} ${box.y-padding} ${box.width+padding*2} ${box.height+padding*2}`);clone.setAttribute('width',Math.ceil(box.width+padding*2));clone.setAttribute('height',Math.ceil(box.height+padding*2))}
+ finally{clone.remove();host.remove()}
+}
+$('export').addEventListener('click',()=>{if(!shown.length)return;const clone=svg.cloneNode(true);clone.querySelector('#viewport').removeAttribute('transform');for(const text of clone.querySelectorAll('.node text')){text.setAttribute('font-size',shown.length>500?9:13);text.style.display=''}const style=element('style',{},'.edge{stroke:#b8c4d4;fill:none}text{font-family:system-ui,sans-serif;fill:#172033}');clone.prepend(style);sizeExport(clone);const desc=element('desc',{},`${shown.length} nodes and ${shownEdges.length} edges from ${data.title}`);clone.prepend(desc);const url=URL.createObjectURL(new Blob([xmlSafeText(new XMLSerializer().serializeToString(clone))],{type:'image/svg+xml'})),a=document.createElement('a');a.href=url;a.download='knowledge-graph-view.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 document.title=data.title;$('heading').textContent=data.title;
 $('summary').textContent=`${nodes.length.toLocaleString()} nodes · ${edges.length.toLocaleString()} relationships · Offline explorer`;
 const kinds=[...new Set(nodes.map(n=>n.kind))].filter(k=>k!=='Literal').slice(0,6);

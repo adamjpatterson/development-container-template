@@ -1,4 +1,7 @@
-# Repository knowledge graph (Turtle). Sources are relative file IRIs.
+# Resource: .devcontainer/ (relative to this graph).
+# Scope: All container configuration, lifecycle scripts, environment YAML files,
+# and verification programs under .devcontainer/. Excludes .agents/ and host state.
+# Sources are relative file IRIs; agent instructions are in AGENTS.md.
 @prefix kg: <urn:devcontainer:> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -31,8 +34,12 @@ kg:repository a kg:Concept ; rdfs:label "Fedora development container template" 
 <.devcontainer/post-create.sh> a kg:Source ; rdfs:label "Post-create setup script" ; kg:configures kg:postCreate .
 <.devcontainer/nvm-init.sh> a kg:Source ; rdfs:label "Interactive Bash nvm hook" ; kg:configures kg:shell .
 <.devcontainer/environments/python3.14.yaml> a kg:Source ; rdfs:label "Shared Python environment specification" ; kg:configures kg:python .
-<.devcontainer/verify.sh> a kg:Source ; rdfs:label "Verification entry point" ; kg:invokes <.devcontainer/verify.py> ; kg:configures kg:verification .
-<.devcontainer/verify.py> a kg:Source ; rdfs:label "Python smoke checks" ; kg:checks kg:python, kg:systemPackages, kg:editor, kg:data, kg:documents, kg:charts, kg:jupyter .
+<.devcontainer/verify.sh> a kg:Source ; rdfs:label "Verification entry point" ;
+    kg:invokes <.devcontainer/verify.py> ; kg:configures kg:verification ;
+    kg:uses kg:conda ; kg:checks kg:node, kg:nvm, kg:shell, kg:charts, kg:quality .
+<.devcontainer/verify.py> a kg:Source ; rdfs:label "Python smoke checks" ;
+    kg:uses <.devcontainer/Dockerfile>, <.devcontainer/devcontainer.json>, <.devcontainer/environments/python3.14.yaml> ;
+    kg:checks kg:python, kg:systemPackages, kg:editor, kg:data, kg:documents, kg:charts, kg:jupyter, kg:quality .
 
 kg:development a kg:Concept ; rdfs:label "Development capabilities" ;
     kg:uses kg:fedora, kg:systemPackages, kg:node, kg:python, kg:editor .

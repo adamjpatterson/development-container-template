@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export one local Turtle graph to offline HTML, SVG, Mermaid, and Markdown."""
+"""Export local Turtle graphs to one offline HTML, SVG, Mermaid, or Markdown view."""
 import argparse
 import hashlib
 import json
@@ -12,7 +12,7 @@ from pathlib import Path
 
 from rdflib import Literal, RDF, RDFS
 
-from graph_io import load_graph, local_name, local_path, ordered_terms, ordered_triples, term_label
+from graph_io import load_graph, load_graphs, local_name, local_path, ordered_terms, ordered_triples, term_label
 
 PALETTE = ['#2563eb', '#b56916', '#7c3aed', '#b91c1c', '#0f766e', '#475569']
 ASSET = Path(__file__).resolve().parents[1] / 'assets' / 'viewer.html'
@@ -102,7 +102,12 @@ def svg_text(data):
            '<g stroke="#94a3b8" stroke-width="0.7" stroke-opacity="0.15" marker-end="url(#arrow)">']
     for a, b, predicate, _, full_iri in data['edges']:
         s, t = nodes[a], nodes[b]
-        out.append(f'<line x1="{s["x"]}" y1="{s["y"]}" x2="{t["x"]}" y2="{t["y"]}"><title>{xml_escape(predicate)} ({xml_escape(full_iri)})</title></line>')
+        title = f'<title>{xml_escape(predicate)} ({xml_escape(full_iri)})</title>'
+        if a == b:
+            x, y = s['x'], s['y']
+            out.append(f'<path d="M {x-4} {y-3} C {x-40} {y-55}, {x+40} {y-55}, {x+4} {y-3}" fill="none">{title}</path>')
+        else:
+            out.append(f'<line x1="{s["x"]}" y1="{s["y"]}" x2="{t["x"]}" y2="{t["y"]}">{title}</line>')
     out.append('</g>')
     for node in nodes:
         label = node['label'][:42] + ('…' if len(node['label']) > 42 else '')
@@ -117,7 +122,7 @@ def html_text(data):
     return ASSET.read_text(encoding='utf-8').replace('__GRAPH_DATA__', payload)
 
 
-def export(graph, output_dir, stem='knowledge-graph', title='Semantic knowledge graph', formats=None, input_path=None, force=False):
+def export(graph, output_dir, stem='knowledge-graph', title='Semantic knowledge graph', formats=None, input_path=None, force=False, input_paths=()):
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', stem):
         raise ValueError('Stem must be a filename without directory separators')
     if not len(graph):
@@ -148,15 +153,22 @@ def export(graph, output_dir, stem='knowledge-graph', title='Semantic knowledge 
                   'flowchart': {'htmlLabels': False}}
         outputs['.mermaid-config.json'] = json.dumps(config, indent=2) + '\n'
     paths = [local_path(output_dir / (stem + suffix)) for suffix in outputs]
+    sources = [local_path(source) for source in input_paths]
+    if input_path:
+        sources.append(local_path(input_path))
     for path in paths:
-        if input_path:
-            source = local_path(input_path)
+        for source in sources:
             if path.resolve() == source.resolve() or (path.exists() and source.exists() and path.samefile(source)):
                 raise ValueError(f'Output would overwrite input: {path}')
         if path.exists() and not path.is_file():
             raise ValueError(f'Output is not a regular file: {path}')
         if path.exists() and not force:
             raise FileExistsError(f'Output already exists: {path}; choose another directory/stem or use --force to replace it')
+    for index, path in enumerate(paths):
+        for other in paths[:index]:
+            if path.resolve() == other.resolve() or (
+                    path.exists() and other.exists() and path.samefile(other)):
+                raise ValueError(f'Output paths refer to the same file: {other} and {path}')
     output_dir.mkdir(parents=True, exist_ok=True)
     for path, text in zip(paths, outputs.values()):
         with path.open('w' if force else 'x', encoding='utf-8') as stream:
@@ -166,17 +178,22 @@ def export(graph, output_dir, stem='knowledge-graph', title='Semantic knowledge 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('input', help='Local Turtle file')
+    parser.add_argument('input', help='Local Turtle graph or catalog (used for the output name)')
+    parser.add_argument('--modules', nargs='+', metavar='PATH',
+                        help='Explicit module files to combine instead of catalog contents; links are not followed')
     parser.add_argument('--output-dir', default='visualizations')
     parser.add_argument('--stem', help='Output filename stem; defaults to a filename-safe version of the input stem')
-    parser.add_argument('--force', action='store_true', help='Replace existing outputs; never overwrite the input graph')
+    parser.add_argument('--force', action='store_true', help='Replace existing outputs; never overwrite any input graph or catalog')
     parser.add_argument('--title', default='Semantic knowledge graph')
     parser.add_argument('--formats', nargs='+', choices=['html', 'svg', 'mermaid', 'markdown'])
     args = parser.parse_args(argv)
     try:
         graph = load_graph(args.input)
+        if args.modules:
+            graph = load_graphs(args.modules)
         stem = args.stem if args.stem is not None else re.sub(r'[^A-Za-z0-9._-]+', '-', local_path(args.input).stem).strip('.-') or 'knowledge-graph'
-        paths = export(graph, args.output_dir, stem, args.title, args.formats, args.input, args.force)
+        paths = export(graph, args.output_dir, stem, args.title, args.formats,
+                       input_path=args.input, force=args.force, input_paths=args.modules or ())
     except Exception as exc:
         print(f'Export failed: {exc}', file=sys.stderr)
         return 1
