@@ -184,7 +184,7 @@ with repositories and tools you trust.
 | `.devcontainer/verify.py` | Checks Fedora packages, Python imports, data/document operations, chart exports, and Jupyter execution |
 | `AGENTS.md` | Guidance for coding agents working on this template |
 | `KNOWLEDGE.ttl` | Catalog of knowledge graph modules and their dependencies |
-| `knowledge/*.ttl` | Graph modules covering configuration, verification, guidance, and the bundled skill |
+| `.knowledge/*.ttl` | Graph modules covering configuration, verification, guidance, and the bundled skill |
 
 Run `bash .devcontainer/verify.sh` to perform both shell and Python checks. It
 selects the Python 3.14 Conda environment automatically; you do not need to run
@@ -194,7 +194,7 @@ Setup creates or updates one environment per `.devcontainer/environments/*.yaml`
 file with `conda env update --prune`, which also creates missing environments,
 using the filename as the environment name. If you rename the default
 environment, update its YAML name, the VS Code interpreter path, verification
-commands, `AGENTS.md`, and the affected graph modules in `knowledge/` together.
+commands, `AGENTS.md`, and the affected graph modules in `.knowledge/` together.
 
 The Dockerfile pins nvm by version and Git commit. Update both `NVM_VERSION` and
 `NVM_COMMIT` when changing nvm. nvm checks downloaded Node archive checksums.

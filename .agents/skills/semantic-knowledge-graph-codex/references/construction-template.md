@@ -20,10 +20,22 @@ statements.
 After the graph’s vocabulary emerges, describe its introduced classes and properties
 in the same Turtle file using RDF Schema, making their intended meanings explicit.
 
+## Repository discovery
+
+When discovering sources in a Git repository, exclude Git-ignored untracked files
+by default; tracked files remain eligible even if they match ignore patterns.
+Explicitly requested files or directories override this default within the requested
+scope. For example, `git ls-files --cached --others --exclude-standard` lists
+tracked and nonignored untracked files. Outside Git, use the requested scope without
+assuming ignore rules. Review existing links to newly ignored sources rather than
+silently removing them. Record the ignore selection rule and any intentional scope
+overrides in the graph Headers.
+
 ## Source representation
 
-Keep descriptions concise: explain what is needed to interpret a concept or
-relationship, and link to supporting sources for further detail.
+Use labels and relationships to carry meaning. Comments should clarify conditions,
+exceptions, or distinctions not otherwise expressed. **Leave implementation inventories
+and procedural detail in linked sources unless central to the graph's purpose.**
 
 Model the meaning of the source material rather than reproducing it. **Link to
 supporting files, URLs, or specific passages instead of embedding their full
@@ -47,6 +59,8 @@ The default destination is `KNOWLEDGE.ttl`.
 If the destination already exists, ask whether to update it, replace it, or use
 another path before writing, unless the user has already specified how to proceed.
 
-When writing to an existing `AGENTS.md` after authorization, preserve applicable
-project guidance as Turtle comments or statements in the graph. The complete
-resulting file must parse as Turtle.
+Keep graph data in separate Turtle files. Do not write graph contents into agent
+instruction files such as `AGENTS.md` or `CLAUDE.md`. If requested as a graph
+destination, explain the separation and propose a Turtle file instead. A plain
+instruction to read the graph may be added or updated only when requested or
+otherwise authorized; preserve existing project guidance.

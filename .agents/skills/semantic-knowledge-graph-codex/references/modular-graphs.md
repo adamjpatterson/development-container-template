@@ -8,9 +8,9 @@ requirement with a catalog and related Turtle graphs.
 ## Construct
 
 Save the catalog to the requested destination, defaulting to `KNOWLEDGE.ttl`.
-Save modules in a `knowledge/` directory beside the catalog unless the user specifies
-another location. Check the catalog and planned module paths before writing; follow
-the construction template's existing-destination rules for all affected files.
+Save modules in a `.knowledge/` directory beside the catalog unless the user specifies
+another location. Follow the construction template's existing-destination rules for
+the catalog and all affected module files.
 
 Let boundaries emerge from the material unless the user specifies divisions. Organize
 modules around meaningful concepts and relationships rather than arbitrary file sizes
@@ -22,8 +22,8 @@ to other modules, including dependencies needed to interpret it. Give the catalo
 introduced classes and properties concise RDF Schema definitions.
 
 Keep module descriptions concise, with enough information to decide whether to read
-a module for a task without first reading its contents. Distinguish dependencies supplying required definitions
-from related modules offering optional context.
+a module for a task without first reading its contents. Distinguish required definition
+dependencies from related modules offering optional context.
 
 Use consistent IRIs for concepts shared across files. Reuse an explicit namespace
 or base IRI so relative identifiers do not accidentally create different concepts
@@ -43,15 +43,14 @@ When converting an existing graph to modular form, check for project instruction
 that reference it. If updating those instructions is authorized, revise them to read
 the catalog first, then relevant modules and their dependencies. Otherwise, report
 the needed change. Do not create new project loading instructions unless requested;
-retain the host-specific destination rules in the construction template.
+keep graph data outside instruction files as described in the construction template.
 
 Link the catalog and module directory and report the files checked.
 
 ## Load and visualize
 
 Read the catalog first. Select modules relevant to the task and read their declared
-dependencies as needed, using the agent's existing file tools. Follow source links
-for supporting detail.
+dependencies as needed. Follow source links for supporting detail.
 
 Visualization remains a separate task with the usual visualization prompt. When
 the supplied path is a catalog, read it and gather all module file paths it describes,

@@ -1,7 +1,7 @@
 # Visualization tools
 
 ```bash
-python <skill-dir>/scripts/export_graph.py KNOWLEDGE.ttl --output-dir visualizations
+python "<skill-dir>/scripts/export_graph.py" KNOWLEDGE.ttl --output-dir visualizations
 ```
 
 Replace `<skill-dir>` with the installed skill directory and `KNOWLEDGE.ttl`
@@ -38,7 +38,7 @@ Combine those module files into one visualization with the catalog as the naming
 input, for example:
 
 ```bash
-python <skill-dir>/scripts/export_graph.py KNOWLEDGE.ttl --modules knowledge/architecture.ttl knowledge/testing.ttl --formats html svg --output-dir visualizations
+python "<skill-dir>/scripts/export_graph.py" KNOWLEDGE.ttl --modules .knowledge/architecture.ttl .knowledge/testing.ttl --formats html svg --output-dir visualizations
 ```
 
 Replace the example module paths with all modules described by the supplied catalog.

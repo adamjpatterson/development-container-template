@@ -23,25 +23,24 @@ kg:repository a kg:Concept ;
 
 kg:fedora a kg:Concept ;
     rdfs:label "Fedora 44 base image" ;
-    rdfs:comment "Uses registry.fedoraproject.org/fedora:44 and en_US.UTF-8 locale." ;
     kg:source <../.devcontainer/Dockerfile> .
 
 kg:systemPackages a kg:Concept ;
     rdfs:label "Signed Fedora system packages" ;
-    rdfs:comment "Signed Fedora packages omit weak dependencies and include Chromium for chart exports. Dockerfile owns the inventory; verify.py extracts the DNF list, ignores full-line comments, and checks RPM providers." ;
+    rdfs:comment "Weak dependencies are omitted; the package inventory belongs to the Dockerfile." ;
     kg:enables kg:charts ;
     kg:source <../.devcontainer/Dockerfile>,
         <../.devcontainer/verify.py> .
 
 kg:node a kg:Concept ;
     rdfs:label "Node.js and npm" ;
-    rdfs:comment "Build default is Node 26.13.1; versioned bin directory on PATH supports scripts without sourcing nvm. Interactive shells can switch versions." ;
+    rdfs:comment "Scripts can use Node without loading nvm; interactive Bash can switch versions." ;
     kg:source <../.devcontainer/Dockerfile> ;
     kg:uses kg:nvm .
 
 kg:postCreate a kg:Concept ;
     rdfs:label "Idempotent environment setup" ;
-    rdfs:comment "Resolves repository root from script location. Groups Conda setup first: requires environment YAML files, initializes Bash, then runs conda env update --prune for every environments/*.yaml at $HOME/.conda/envs/<filename stem>, creating missing environments. Git identity defaults and the guarded .bashrc nvm hook follow, preserving existing settings." ;
+    rdfs:comment "Processes every environment YAML and prunes removed dependencies; existing user settings are preserved." ;
     kg:configures kg:gitIdentity,
         kg:python,
         kg:shell ;
@@ -53,7 +52,7 @@ kg:postCreate a kg:Concept ;
 
 kg:user a kg:Concept ;
     rdfs:label "vscode container user" ;
-    rdfs:comment "Image creates UID/GID 1000 with Bash and passwordless sudo; Dev Containers updates the remote user UID. Empty .claude and .codex directories are created; no authentication files are mounted by default." ;
+    rdfs:comment "Dev Containers adjusts the user UID to match the host. No authentication files are mounted by default." ;
     kg:source <../.devcontainer/Dockerfile>,
         <../.devcontainer/devcontainer.json> ;
     kg:uses kg:home .
@@ -73,26 +72,26 @@ kg:user a kg:Concept ;
 
 kg:conda a kg:Concept ;
     rdfs:label "Miniconda installation" ;
-    rdfs:comment "Installed under /opt/conda for x86_64 or aarch64, outside the persistent home. Dockerfile writes /opt/conda/.condarc with conda-forge and strict channel priority. Conda is on PATH." ;
+    rdfs:comment "Installed outside the persistent home; supports x86_64 and aarch64." ;
     kg:configures kg:python ;
     kg:source <../.devcontainer/Dockerfile> .
 
 kg:home a kg:Concept ;
     rdfs:label "Persistent home volume" ;
-    rdfs:comment "A volume named from devcontainerId persists /home/vscode, including user settings and Conda environments." ;
+    rdfs:comment "Survives container rebuilds; deleting the volume removes its environments and settings." ;
     kg:contains kg:gitIdentity,
         kg:python ;
     kg:source <../.devcontainer/devcontainer.json> .
 
 kg:nvm a kg:Concept ;
     rdfs:label "Pinned nvm installation" ;
-    rdfs:comment "nvm v0.41.0 is checked against commit 4e8758a801eea9479b32a904f31093e410ddaba4. NVM_DIR is /usr/local/share/nvm, outside persistent home and writable by vscode." ;
+    rdfs:comment "Installed outside the persistent home and writable by vscode; its source revision is checked before installation." ;
     kg:configures kg:node ;
     kg:source <../.devcontainer/Dockerfile> .
 
 kg:shell a kg:Concept ;
     rdfs:label "Interactive Bash initialization" ;
-    rdfs:comment "The nvm hook loads nvm.sh only for interactive Bash when present. Dockerfile installs it at /etc/profile.d/nvm.sh and sources it from /etc/bashrc; post-create adds an exact-line guarded hook to existing .bashrc files, including ones that omit /etc/bashrc. Conda initializes Bash separately." ;
+    rdfs:comment "The nvm hook runs only in interactive Bash. Existing .bashrc files that skip /etc/bashrc receive a guarded startup line." ;
     kg:source <../.devcontainer/Dockerfile>,
         <../.devcontainer/nvm-init.sh>,
         <../.devcontainer/post-create.sh> ;
@@ -101,7 +100,7 @@ kg:shell a kg:Concept ;
 
 kg:gitIdentity a kg:Concept ;
     rdfs:label "Optional Git identity defaults" ;
-    rdfs:comment "DEVCONTAINER_GIT_NAME and DEVCONTAINER_GIT_EMAIL pass host environment values to setup; each global setting is written only if the supplied value is nonempty and the setting is absent." ;
+    rdfs:comment "Each global setting is filled only when the host value is nonempty and the setting is absent." ;
     kg:source <../.devcontainer/devcontainer.json>,
         <../.devcontainer/post-create.sh> .
 

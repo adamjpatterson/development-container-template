@@ -5,7 +5,7 @@ license: MIT
 compatibility: Python 3.10+ and RDFLib are required for validation and visualization.
 metadata:
   author: Adam Patterson
-  version: "0.6.3"
+  version: "0.8.0"
 ---
 
 # Semantic Knowledge Graph
@@ -14,7 +14,7 @@ metadata:
 
 Use [the construction prompt](references/construction-template.md), replacing
 `[resource]` and `[destination]` with the user's choices. Default to
-`KNOWLEDGE.ttl`; write `AGENTS.md` only when explicitly requested.
+`KNOWLEDGE.ttl`; keep graph data outside agent instruction files.
 
 When the user requests modular graphs, such as “Use modular graphs.”, apply
 [the modular instructions](references/modular-graphs.md) in place of the
@@ -30,12 +30,12 @@ Run structural validation after construction or updates to check Turtle syntax a
 connectivity, and address any reported errors before delivery.
 
 Use an available Python 3.10+ environment, respecting the user’s chosen
-environment. Install RDFLib from the installed skill’s `requirements.txt` only
-if missing. Replace
+environment. Check that RDFLib satisfies the installed skill’s `requirements.txt`;
+install from that file if missing or incompatible. Replace
 `<skill-dir>` with the installed skill directory and use the chosen graph path:
 
 ```bash
-python <skill-dir>/scripts/validate_graph.py KNOWLEDGE.ttl
+python "<skill-dir>/scripts/validate_graph.py" KNOWLEDGE.ttl
 ```
 
 For modular output, validate the catalog and each module separately and check

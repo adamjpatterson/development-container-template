@@ -42,7 +42,7 @@ engine on the host.
 
 At the start of every session in this repository, you must read
 [KNOWLEDGE.ttl](KNOWLEDGE.ttl) in full before beginning any task. It is the catalog
-for the modular graph in [knowledge/](knowledge/). Read the modules relevant to
+for the modular graph in [.knowledge/](.knowledge/). Read the modules relevant to
 the task and their `cat:requires` dependencies before working. `cat:related`
 modules offer optional context. Follow source links and check the actual files
 before making changes.
@@ -52,16 +52,16 @@ before proceeding.
 
 Update the graph when configuration changes affect its claims. Keep agent
 instructions in this Markdown file, module descriptions in `KNOWLEDGE.ttl`, and
-graph statements in `knowledge/*.ttl`. Validate the catalog and each module from
+graph statements in `.knowledge/*.ttl`. Validate the catalog and each module from
 the repository root:
 
 ```bash
 conda run --no-capture-output -n python3.14 python .agents/skills/semantic-knowledge-graph-codex/scripts/validate_graph.py KNOWLEDGE.ttl
-for graph in knowledge/*.ttl; do
+for graph in .knowledge/*.ttl; do
     conda run --no-capture-output -n python3.14 python .agents/skills/semantic-knowledge-graph-codex/scripts/validate_graph.py "$graph" || exit 1
 done
 ```
 
 Check that catalog module links and dependencies resolve. Shared vocabulary is
-defined in `knowledge/vocabulary.ttl`; the validator does not load dependencies
+defined in `.knowledge/vocabulary.ttl`; the validator does not load dependencies
 automatically.
