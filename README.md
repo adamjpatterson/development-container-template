@@ -87,3 +87,7 @@ The named volume `${devcontainerId}-vscode-home` is mounted at `/home/vscode`.
 | ------------------ | ------------------------------ | ---------------------------------------------------- |
 | The project folder | Bind mount of the host project | Source files and results saved in the workspace      |
 | `/home/vscode`     | Docker-managed named volume    | Conda environments, Git settings, and user tool data |
+
+## Notes
+
+- The UID of the `vscode` user in the contains is updated to the UID of the host user using `updateRemoteUserUID` in `devcontainer.json`.  This allows the `vscode` user to write to host workspace folder.

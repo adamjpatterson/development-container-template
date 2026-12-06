@@ -1,7 +1,7 @@
-# Fedora base image.
+## Fedora base image
 FROM registry.fedoraproject.org/fedora:latest
 
-# Install Fedora packages without optional dependencies.
+## System packages and locale
 RUN dnf install -y --setopt=gpgcheck=1 \
         bash bash-completion ca-certificates curl-minimal \
         git gh openssh-clients sudo shadow-utils \
@@ -20,7 +20,7 @@ RUN dnf install -y --setopt=gpgcheck=1 \
 # Use the installed UTF-8 locale.
 ENV LANG=en_US.UTF-8
 
-# Create the vscode user and group.
+## Container user and home directory
 RUN groupadd --gid 1000 vscode \
     && useradd --uid 1000 --gid vscode --create-home --shell /bin/bash vscode \
     # Allow vscode to run sudo without a password.
@@ -28,6 +28,8 @@ RUN groupadd --gid 1000 vscode \
     && chmod 0440 /etc/sudoers.d/vscode \
     # Create Codex and Claude configuration directories. Docker copies the image’s /home/vscode contents into an empty named volume by default.
     && install -d -o vscode -g vscode /home/vscode/.claude /home/vscode/.codex
+
+## Python and Conda
 
 # Install Miniconda for the container architecture.
 RUN case "$(uname -m)" in x86_64|aarch64) ;; *) exit 1 ;; esac \
@@ -43,6 +45,8 @@ RUN case "$(uname -m)" in x86_64|aarch64) ;; *) exit 1 ;; esac \
 # Add Conda to PATH for scripts.
 ENV PATH=/opt/conda/bin:$PATH
 
+## Node.js and nvm
+
 # Keep nvm outside the persistent home.
 ENV NVM_DIR=/usr/local/share/nvm
 
@@ -52,9 +56,7 @@ RUN release="$(curl -fsSL --retry 3 https://api.github.com/repos/nvm-sh/nvm/rele
     && git clone --depth 1 --branch "$tag" \
         https://github.com/nvm-sh/nvm.git "$NVM_DIR" \
     # Keep a version-independent path for noninteractive shells.
-    && bash -c '. "$NVM_DIR/nvm.sh" && nvm install node && nvm alias default "$(nvm current)" && ln -s "$NVM_BIN" "$NVM_DIR/default-bin"' \
-    # Let vscode install additional Node versions.
-    && chown -R vscode:vscode "$NVM_DIR"
+    && bash -c '. "$NVM_DIR/nvm.sh" && nvm install node && nvm alias default "$(nvm current)" && ln -s "$NVM_BIN" "$NVM_DIR/default-bin"'
 
 # Add Node and npm to PATH for scripts.
 ENV PATH=${NVM_DIR}/default-bin:$PATH
