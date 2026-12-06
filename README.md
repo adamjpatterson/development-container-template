@@ -18,7 +18,6 @@ The [development environment](#development-environment) table lists what’s inc
 - VS Code
 - Dev Containers extension
 - Docker running and accessible to your user
-- x86-64 or ARM64 container build
 
 ## Get started
 
@@ -57,7 +56,7 @@ Node.js is managed by `nvm`. The image provides the default Node.js version. Pro
 
 The template adds both agents as VS Code extensions through [devcontainer.json](.devcontainer/devcontainer.json).
 
-To use your host's configuration and authentication files, add the entries you need to the existing `mounts` array in `devcontainer.json` (see below).
+To use your host's configuration and authentication files, add the entries you need to the existing `mounts` array in `devcontainer.json` (see below). Keep the existing `/home/vscode` volume entry and add only mounts whose source files exist on your host.
 
 ### Codex
 
@@ -75,8 +74,6 @@ If your host stores Claude Code credentials in `~/.claude/.credentials.json`, yo
 ```json
 "source=${localEnv:HOME}/.claude/.credentials.json,target=/home/vscode/.claude/.credentials.json,type=bind"
 ```
-
-Keep the existing `/home/vscode` volume entry and add only mounts whose source files exist on your host. Then run **Dev Containers: Rebuild Container** from the Command Palette.
 
 ## Persistent storage
 
