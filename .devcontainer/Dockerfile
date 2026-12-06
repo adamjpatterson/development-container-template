@@ -1,8 +1,8 @@
 # Fedora base image.
-FROM registry.fedoraproject.org/fedora:44
+FROM registry.fedoraproject.org/fedora:latest
 
 # Install Fedora packages without optional dependencies.
-RUN dnf install -y --setopt=gpgcheck=1 --setopt=install_weak_deps=False \
+RUN dnf install -y --setopt=gpgcheck=1 \
         bash bash-completion ca-certificates curl-minimal \
         git gh openssh-clients sudo shadow-utils \
         # Compile C and C++ extensions.
@@ -26,7 +26,7 @@ RUN groupadd --gid 1000 vscode \
     # Allow vscode to run sudo without a password.
     && printf 'vscode ALL=(ALL) NOPASSWD:ALL\n' > /etc/sudoers.d/vscode \
     && chmod 0440 /etc/sudoers.d/vscode \
-    # Create Codex and Claude configuration directories.
+    # Create Codex and Claude configuration directories. Docker copies the image’s /home/vscode contents into an empty named volume by default.
     && install -d -o vscode -g vscode /home/vscode/.claude /home/vscode/.codex
 
 # Install Miniconda for the container architecture.
@@ -43,27 +43,21 @@ RUN case "$(uname -m)" in x86_64|aarch64) ;; *) exit 1 ;; esac \
 # Add Conda to PATH for scripts.
 ENV PATH=/opt/conda/bin:$PATH
 
-# Update the nvm tag and commit together.
-ARG NVM_VERSION=v0.41.0
-ARG NVM_COMMIT=4e8758a801eea9479b32a904f31093e410ddaba4
-# Built-in Node version.
-ARG NODE_VERSION=26.13.1
 # Keep nvm outside the persistent home.
 ENV NVM_DIR=/usr/local/share/nvm
 
-# Install nvm and Node.
-RUN git clone --depth 1 --branch "$NVM_VERSION" \
+# Install the latest published nvm and Node releases.
+RUN release="$(curl -fsSL --retry 3 https://api.github.com/repos/nvm-sh/nvm/releases/latest)" \
+    && tag="$(printf '%s' "$release" | jq -er '.tag_name | select(type == "string" and length > 0)')" \
+    && git clone --depth 1 --branch "$tag" \
         https://github.com/nvm-sh/nvm.git "$NVM_DIR" \
-    # Check the nvm commit matches NVM_COMMIT.
-    && test "$(git -C "$NVM_DIR" rev-parse HEAD)" = "$NVM_COMMIT" \
-    # Run nvm's shell function in Bash.
-    && bash -c '. "$NVM_DIR/nvm.sh" && nvm install "$1" && nvm alias default "$1"' \
-        -- "$NODE_VERSION" \
+    # Keep a version-independent path for noninteractive shells.
+    && bash -c '. "$NVM_DIR/nvm.sh" && nvm install node && nvm alias default "$(nvm current)" && ln -s "$NVM_BIN" "$NVM_DIR/default-bin"' \
     # Let vscode install additional Node versions.
     && chown -R vscode:vscode "$NVM_DIR"
 
 # Add Node and npm to PATH for scripts.
-ENV PATH=${NVM_DIR}/versions/node/v${NODE_VERSION}/bin:$PATH
+ENV PATH=${NVM_DIR}/default-bin:$PATH
 # Load nvm in login shells.
 COPY nvm-init.sh /etc/profile.d/nvm.sh
 # Load nvm from /etc/bashrc and check Node and npm.

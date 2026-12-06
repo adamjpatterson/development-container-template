@@ -23,7 +23,7 @@
         "ms-python.python"
       ],
       "settings": {
-        "python.defaultInterpreterPath": "/home/vscode/.conda/envs/python3.14/bin/python",
+        "python.defaultInterpreterPath": "/home/vscode/.conda/envs/dev/bin/python",
         "[json]": {
           "editor.defaultFormatter": "esbenp.prettier-vscode"
         },

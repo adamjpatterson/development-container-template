@@ -9,11 +9,6 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 shopt -s nullglob
 # Collect Conda environment YAML files.
 environment_files=(.devcontainer/environments/*.yaml)
-# Require at least one Conda environment YAML file.
-if (( ${#environment_files[@]} == 0 )); then
-    printf 'No Conda environment YAML files found in .devcontainer/environments/.\n' >&2
-    exit 1
-fi
 
 # Initialize Conda for new Bash terminals; safe to rerun.
 conda init bash
@@ -22,8 +17,8 @@ conda init bash
 for file in "${environment_files[@]}"; do
     # Use the YAML filename as the environment name.
     env_prefix="$HOME/.conda/envs/$(basename "$file" .yaml)"
-    # Create or update the Conda environment and remove unneeded packages.
-    conda env update --prefix "$env_prefix" --file "$file" --prune
+    # Create or update the Conda environment without pruning extra packages.
+    conda env update --prefix "$env_prefix" --file "$file"
 done
 
 # Set missing Git name and email from optional host variables.
