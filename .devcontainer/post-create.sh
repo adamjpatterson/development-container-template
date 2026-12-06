@@ -2,25 +2,20 @@
 
 ## Script setup
 
-# Fail on errors, unset variables, and failed pipelines.
 set -euo pipefail
 
-# Change to the repository root using this script's location.
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 ## Conda environments
 
-# Leave the YAML list empty when no files match.
-shopt -s nullglob
-# Collect Conda environment YAML files.
-environment_files=(.devcontainer/environments/*.yaml)
-
-# Initialize Conda for new Bash terminals; safe to rerun.
 conda init bash
 
-# Store Conda environments in the persistent home volume.
+# Skip environment setup when there are no YAML definitions.
+shopt -s nullglob
+environment_files=(.devcontainer/environments/*.yaml)
+
+# Create or update the environments named in the YAML on the home volume.
 for file in "${environment_files[@]}"; do
-    # Use the name in the YAML, not the name of an active environment.
     env -u CONDA_DEFAULT_ENV CONDA_ENVS_PATH="$HOME/.conda/envs" \
         conda env update --file "$file"
 done
@@ -43,8 +38,8 @@ if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
         PROFILE=/dev/null bash
 fi
 
-# nvm's shell functions do not run under nounset.
 (
+    # nvm's shell functions require nounset to be off.
     set +u
     # shellcheck source=/dev/null
     . "$NVM_DIR/nvm.sh" --no-use
@@ -53,14 +48,14 @@ fi
         nvm alias default "$(nvm current)"
         node_bin="$(nvm which default)"
     fi
+    # Use the same Node default in non-interactive shells.
     ln -sfnT "$(dirname "$node_bin")" "$NVM_DIR/default-bin"
 )
 
-# Replace the loader used by earlier versions of this template.
-touch "$HOME/.bashrc"
-sed -i '\|^\. /etc/profile\.d/nvm\.sh$|d' "$HOME/.bashrc"
+## nvm shell initialization
+
 # shellcheck disable=SC2016
 nvm_init='[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"'
-if ! rg --fixed-strings --line-regexp --quiet -- "$nvm_init" "$HOME/.bashrc"; then
+if [[ ! -e "$HOME/.bashrc" ]] || ! rg --fixed-strings --line-regexp --quiet -- "$nvm_init" "$HOME/.bashrc"; then
     printf '\n%s\n' "$nvm_init" >> "$HOME/.bashrc"
 fi
