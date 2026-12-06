@@ -21,7 +21,19 @@ The [development environment](#development-environment) table lists what’s inc
 
 ## Get started
 
-Open the project folder in VS Code and run **Dev Containers: Reopen in Container** from the Command Palette.
+### Set your Git identity (optional)
+
+To seed your Git identity from the host, set `DEVCONTAINER_GIT_NAME` and `DEVCONTAINER_GIT_EMAIL` in the environment that launches VS Code before creating the container. Setup only fills in missing global Git settings. To change an identity already saved on the home volume, run `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"` inside the container.
+
+### Launch the container
+
+1. Install the Dev Containers extension
+2. Open the project folder in VS Code
+3. Run **Dev Containers: Reopen in Container** from the Command Palette.
+
+### Move files
+
+Copy files into the project folder on your host. The same folder is mounted as the workspace in the container.
 
 ## Development environment
 
