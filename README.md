@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This Dev Container template was developed for running coding agents and development tools inside a container. It provides a _baseline_ for agent isolation, not reproducible builds or strict sandboxing. Agents can still edit host project files through the workspace bind mount, write to the container’s persistent home volume, and access the Internet.
+This Dev Container template sets up a container for coding agents and development tools. It provides a _baseline_ for agent isolation, not reproducible builds or strict sandboxing.
 
 The [development environment](#development-environment) table lists what’s included and where to configure it.
 
@@ -24,6 +24,8 @@ The [development environment](#development-environment) table lists what’s inc
 Open the project folder in VS Code and run **Dev Containers: Reopen in Container** from the Command Palette.
 
 ## Development environment
+
+Add system packages in the [Dockerfile](.devcontainer/Dockerfile) and rebuild the container.
 
 | Area                                      | Included tools and packages                                                                                                                                   | Where to configure                                                                                                                     |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -54,7 +56,7 @@ After container creation, [post-create.sh](.devcontainer/post-create.sh) install
 
 ## Coding agent configuration
 
-The template adds Codex and Claude Code as VS Code extensions through [devcontainer.json](.devcontainer/devcontainer.json). Configure and sign in to each agent from the VS Code window connected to the container. The template does not mount your host agent settings or credential files.
+The template adds Codex and Claude Code as VS Code extensions through [devcontainer.json](.devcontainer/devcontainer.json). Configure and sign in to each agent from the VS Code window connected to the container.
 
 ## Persistent storage
 
@@ -69,7 +71,16 @@ The named volume `${devcontainerId}-vscode-home` is mounted at `/home/vscode`.
 | The project folder | Bind mount of the host project | Source files and results saved in the workspace                        |
 | `/home/vscode`     | Docker-managed named volume    | Conda environments, Node.js versions, Git settings, and user tool data |
 
+## Security
+
+Default agent access includes, but is not limited to:
+
+- Editing host project files through the workspace bind mount
+- Writing to the container’s persistent home volume
+- Accessing the Internet
+
+The template does not grant `sudo` access to the `vscode` user.
+
 ## Notes
 
-- The `vscode` user does not have sudo access. Add system packages in the Dockerfile and rebuild the container.
 - On Linux, `updateRemoteUserUID` in `devcontainer.json` updates the UID and GID of the `vscode` user in the container to match the host user. This helps the `vscode` user write to the host workspace folder.
