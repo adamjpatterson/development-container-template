@@ -74,6 +74,8 @@ VS Code bind-mounts your local project into the container, typically at `/worksp
 
 The named volume `${devcontainerId}-vscode-home` is mounted at `/home/vscode`.
 
+**NB** Docker populates an empty home volume from the image’s /home/vscode before post-create.sh runs. On rebuilds, Docker reuses the volume, which hides the image’s contents at /home/vscode.
+
 ### What survives a rebuild
 
 | Location           | Mount type                     | What it contains                                                       |
@@ -91,6 +93,4 @@ Default agent access includes, but is not limited to:
 
 The container runs as the non-root `vscode` user by default. The template does not grant this user `sudo` access.
 
-## Notes
-
-- On Linux, `updateRemoteUserUID` in `devcontainer.json` updates the UID and GID of the `vscode` user in the container to match the host user. This helps the `vscode` user write to the host workspace folder.
+On Linux, `updateRemoteUserUID` in `devcontainer.json` updates the UID and GID of the `vscode` user in the container to match the host user. This can allow the `vscode` user to write to the host workspace folder.
