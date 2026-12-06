@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This Dev Container template was developed for running coding agents and development tools inside a container. It provides a _baseline_ for agent isolation, not reproducible builds or sandboxing. Agents can still edit host project files through the workspace bind mount, write to the container’s persistent home volume, and access the Internet.
+This Dev Container template was developed for running coding agents and development tools inside a container. It provides a _baseline_ for agent isolation, not reproducible builds or strict sandboxing. Agents can still edit host project files through the workspace bind mount, write to the container’s persistent home volume, and access the Internet.
 
 The [development environment](#development-environment) table lists what’s included and where to configure it.
 
@@ -44,9 +44,9 @@ Open the project folder in VS Code and run **Dev Containers: Reopen in Container
 
 ### Python
 
-Edit [dev.yaml](.devcontainer/environments/dev.yaml) to change the default Python version or packages. After each container is created, [post-create.sh](.devcontainer/post-create.sh) creates or updates the Conda environments declared in `.devcontainer/environments` without pruning extra packages.
+Edit [dev.yaml](.devcontainer/environments/dev.yaml) to change the default Python version or packages. After each container is created, [post-create.sh](.devcontainer/post-create.sh) creates or updates the Conda environments declared in `.devcontainer/environments`. It doesn't prune extra packages so changes to the environment will survive rebuilds.
 
-The environments live in `$HOME/.conda/envs/` on the home volume, so they persist across rebuilds. You can add packages without rebuilding the image.
+The environments live in `$HOME/.conda/envs/` on the home volume, so environments persist across rebuilds.
 
 ### Node.js
 
@@ -69,9 +69,10 @@ Mount `config.toml` to reuse your host settings. It is read-only inside the cont
 
 ### Claude Code
 
-If your host stores Claude Code credentials in `~/.claude/.credentials.json`, you can mount that file in `/home/vscode/.claude`. The mount is writable, so changes made to the file inside the container affect the host file.
+Mount `settings.json` to reuse your host settings. It is read-only inside the container. If your host stores Claude Code sign-in credentials in `.credentials.json`, you can also mount that file. It is writable, so changes inside the container affect the host file.
 
 ```json
+"source=${localEnv:HOME}/.claude/settings.json,target=/home/vscode/.claude/settings.json,type=bind,readonly",
 "source=${localEnv:HOME}/.claude/.credentials.json,target=/home/vscode/.claude/.credentials.json,type=bind"
 ```
 
