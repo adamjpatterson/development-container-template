@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This Dev Container template was developed for running coding agents and development tools inside a container. It provides a baseline for agent isolation, not reproducible builds. Agents can still edit host project files through the workspace bind mount and access the Internet.
+This Dev Container template was developed for running coding agents and development tools inside a container. It provides a baseline for agent isolation, not reproducible builds. Agents can still edit host project files through the workspace bind mount, write to the container’s persistent home volume, and access the Internet.
 
 The [development environment](#development-environment) table lists what’s included and where to configure it.
 
