@@ -44,9 +44,9 @@ Open the project folder in VS Code and run **Dev Containers: Reopen in Container
 
 ### Python
 
-Edit [dev.yaml](.devcontainer/environments/dev.yaml) to change the default Python version or packages. After each container is created, [post-create.sh](.devcontainer/post-create.sh) creates or updates the Conda environments declared in `.devcontainer/environments`. It doesn't prune extra packages so changes to the environment will survive rebuilds.
+Define each Python environment in a separate YAML file under `.devcontainer/environments/` and set its `name` in the file. Edit [dev.yaml](.devcontainer/environments/dev.yaml) to change the default environment's Python version or packages.
 
-The environments live in `$HOME/.conda/envs/` on the home volume, so environments persist across rebuilds.
+After each container is created, [post-create.sh](.devcontainer/post-create.sh) creates or updates the named environments. The environments are stored on the home volume and survive rebuilds. Updates do not prune extra packages.
 
 ### Node.js
 

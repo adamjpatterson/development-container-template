@@ -20,10 +20,9 @@ conda init bash
 
 # Store Conda environments in the persistent home volume.
 for file in "${environment_files[@]}"; do
-    # Use the YAML filename as the environment name.
-    env_prefix="$HOME/.conda/envs/$(basename "$file" .yaml)"
-    # Create or update the Conda environment without pruning extra packages.
-    conda env update --prefix "$env_prefix" --file "$file"
+    # Use the name in the YAML, not the name of an active environment.
+    env -u CONDA_DEFAULT_ENV CONDA_ENVS_PATH="$HOME/.conda/envs" \
+        conda env update --file "$file"
 done
 
 ## Git identity
