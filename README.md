@@ -23,7 +23,7 @@ The [development environment](#development-environment) table lists what’s inc
 
 ### Set your Git identity (optional)
 
-To seed your Git identity from the host, set `DEVCONTAINER_GIT_NAME` and `DEVCONTAINER_GIT_EMAIL` in the environment that launches VS Code before creating the container. Setup only fills in missing global Git settings. To change an identity already saved on the home volume, run `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"` inside the container.
+To seed your global Git identity from the host, set `DEVCONTAINER_GIT_NAME` and `DEVCONTAINER_GIT_EMAIL` in the environment that launches VS Code before creating the container.
 
 ### Launch the container
 
