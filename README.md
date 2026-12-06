@@ -54,27 +54,7 @@ After container creation, [post-create.sh](.devcontainer/post-create.sh) install
 
 ## Coding agent configuration
 
-The template adds both agents as VS Code extensions through [devcontainer.json](.devcontainer/devcontainer.json).
-
-To use your host's configuration and authentication files, add the entries you need to the existing `mounts` array in `devcontainer.json` (see below). Keep the existing `/home/vscode` volume entry and add only mounts whose source files exist on your host.
-
-### Codex
-
-Mount `config.toml` to reuse your host settings. It is read-only inside the container. If Codex uses file-based authentication on your host, you can also mount `auth.json`. That file is writable, so changes made to it inside the container affect the host file.
-
-```json
-"source=${localEnv:HOME}/.codex/config.toml,target=/home/vscode/.codex/config.toml,type=bind,readonly",
-"source=${localEnv:HOME}/.codex/auth.json,target=/home/vscode/.codex/auth.json,type=bind"
-```
-
-### Claude Code
-
-Mount `settings.json` to reuse your host settings. It is read-only inside the container. If your host stores Claude Code sign-in credentials in `.credentials.json`, you can also mount that file. It is writable, so changes inside the container affect the host file.
-
-```json
-"source=${localEnv:HOME}/.claude/settings.json,target=/home/vscode/.claude/settings.json,type=bind,readonly",
-"source=${localEnv:HOME}/.claude/.credentials.json,target=/home/vscode/.claude/.credentials.json,type=bind"
-```
+The template adds Codex and Claude Code as VS Code extensions through [devcontainer.json](.devcontainer/devcontainer.json). Configure and sign in to each agent from the VS Code window connected to the container. The template does not mount your host agent settings or credential files.
 
 ## Persistent storage
 
