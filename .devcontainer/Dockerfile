@@ -22,10 +22,7 @@ ENV LANG=en_US.UTF-8
 
 ## Container user and home directory
 RUN groupadd --gid 1000 vscode \
-    && useradd --uid 1000 --gid vscode --create-home --shell /bin/bash vscode \
-    # Allow vscode to run sudo without a password.
-    && printf 'vscode ALL=(ALL) NOPASSWD:ALL\n' > /etc/sudoers.d/vscode \
-    && chmod 0440 /etc/sudoers.d/vscode
+    && useradd --uid 1000 --gid vscode --create-home --shell /bin/bash vscode
 
 ## Python and Conda
 

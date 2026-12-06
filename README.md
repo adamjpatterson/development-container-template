@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This Dev Container template was developed for running coding agents and development tools inside a container. It provides a _baseline_ for agent isolation, not reproducible builds or strict sandboxing. Agents can still edit host project files through the workspace bind mount, write to the container’s persistent home volume, run passwordless `sudo` inside the container, and access the Internet.
+This Dev Container template was developed for running coding agents and development tools inside a container. It provides a _baseline_ for agent isolation, not reproducible builds or strict sandboxing. Agents can still edit host project files through the workspace bind mount, write to the container’s persistent home volume, and access the Internet.
 
 The [development environment](#development-environment) table lists what’s included and where to configure it.
 
@@ -71,4 +71,5 @@ The named volume `${devcontainerId}-vscode-home` is mounted at `/home/vscode`.
 
 ## Notes
 
+- The `vscode` user does not have sudo access. Add system packages in the Dockerfile and rebuild the container.
 - On Linux, `updateRemoteUserUID` in `devcontainer.json` updates the UID and GID of the `vscode` user in the container to match the host user. This helps the `vscode` user write to the host workspace folder.
