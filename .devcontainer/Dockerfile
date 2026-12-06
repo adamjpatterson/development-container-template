@@ -45,24 +45,7 @@ RUN case "$(uname -m)" in x86_64|aarch64) ;; *) exit 1 ;; esac \
 # Add Conda to PATH for scripts.
 ENV PATH=/opt/conda/bin:$PATH
 
-## Node.js and nvm
+## Node.js and npm PATH
 
-# Keep nvm outside the persistent home.
-ENV NVM_DIR=/usr/local/share/nvm
-
-# Install the latest published nvm and Node releases.
-RUN release="$(curl -fsSL --retry 3 https://api.github.com/repos/nvm-sh/nvm/releases/latest)" \
-    && tag="$(printf '%s' "$release" | jq -er '.tag_name | select(type == "string" and length > 0)')" \
-    && git clone --depth 1 --branch "$tag" \
-        https://github.com/nvm-sh/nvm.git "$NVM_DIR" \
-    # Keep a version-independent path for noninteractive shells.
-    && bash -c '. "$NVM_DIR/nvm.sh" && nvm install node && nvm alias default "$(nvm current)" && ln -s "$NVM_BIN" "$NVM_DIR/default-bin"'
-
-# Add Node and npm to PATH for scripts.
-ENV PATH=${NVM_DIR}/default-bin:$PATH
-# Load nvm in login shells.
-COPY nvm-init.sh /etc/profile.d/nvm.sh
-# Load nvm from /etc/bashrc and check Node and npm.
-RUN printf '\n. /etc/profile.d/nvm.sh\n' >> /etc/bashrc \
-    && node --version \
-    && npm --version
+# post-create.sh installs Node and sets this link in the home volume.
+ENV PATH=/home/vscode/.nvm/default-bin:$PATH

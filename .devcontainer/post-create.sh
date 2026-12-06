@@ -36,14 +36,32 @@ if [[ -n "${DEVCONTAINER_GIT_EMAIL:-}" ]] && ! git config --global --get user.em
     git config --global user.email "$DEVCONTAINER_GIT_EMAIL"
 fi
 
-## nvm shell initialization
+## Node.js and nvm
 
-# Give the user write access after Dev Containers sets their UID and GID.
-sudo chown -hR "$(id -u):$(id -g)" "${NVM_DIR:?NVM_DIR must be set}"
+export NVM_DIR="$HOME/.nvm"
+if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
+    curl -fsSL --retry 3 https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh |
+        PROFILE=/dev/null bash
+fi
 
-# Existing .bashrc files may skip /etc/bashrc.
+# nvm's shell functions do not run under nounset.
+(
+    set +u
+    # shellcheck source=/dev/null
+    . "$NVM_DIR/nvm.sh" --no-use
+    if ! node_bin="$(nvm which default 2>/dev/null)"; then
+        nvm install node
+        nvm alias default "$(nvm current)"
+        node_bin="$(nvm which default)"
+    fi
+    ln -sfnT "$(dirname "$node_bin")" "$NVM_DIR/default-bin"
+)
+
+# Replace the loader used by earlier versions of this template.
 touch "$HOME/.bashrc"
-# Add the nvm startup command to .bashrc once.
-if ! rg --fixed-strings --line-regexp --quiet '. /etc/profile.d/nvm.sh' "$HOME/.bashrc"; then
-    printf '\n. /etc/profile.d/nvm.sh\n' >> "$HOME/.bashrc"
+sed -i '\|^\. /etc/profile\.d/nvm\.sh$|d' "$HOME/.bashrc"
+# shellcheck disable=SC2016
+nvm_init='[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"'
+if ! rg --fixed-strings --line-regexp --quiet -- "$nvm_init" "$HOME/.bashrc"; then
+    printf '\n%s\n' "$nvm_init" >> "$HOME/.bashrc"
 fi

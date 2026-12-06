@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This Dev Container template runs coding agents and development tools inside a container. Agents can edit host project files through the workspace bind mount.
+This Dev Container template runs coding agents and development tools inside a container. It provides a baseline for agent isolation, not reproducible builds. Agents can still edit host project files through the workspace bind mount and access the Internet.
 
 The [development environment](#development-environment) table lists what’s included and where to configure it.
 
@@ -31,7 +31,7 @@ Open the project folder in VS Code and run **Dev Containers: Reopen in Container
 | Git and networking                        | Git, GitHub CLI, OpenSSH clients, bind-utils, iproute, rsync                                                                                                  | [Dockerfile](.devcontainer/Dockerfile)                                                                                    |
 | Build and shell tooling                   | GCC (C and C++), Make, CMake, pkg-config, patch, patchutils, diffutils, ripgrep, jq, ShellCheck, dos2unix                                                     | [Dockerfile](.devcontainer/Dockerfile)                                                                                    |
 | Archives                                  | tar, gzip, bzip2, xz, zstd, unzip, zip                                                                                                                        | [Dockerfile](.devcontainer/Dockerfile)                                                                                    |
-| JavaScript                                | Node.js and npm, managed by nvm                                                                                                                               | [Dockerfile](.devcontainer/Dockerfile)                                                                                    |
+| JavaScript                                | Node.js and npm, managed by nvm                                                                                                                               | [post-create.sh](.devcontainer/post-create.sh)                                                                            |
 | Python and notebooks                      | Miniconda, Python 3.14, pip, Jupyter, ipykernel, ipywidgets, tqdm                                                                                             | [Dockerfile](.devcontainer/Dockerfile) (Miniconda), [dev.yaml](.devcontainer/environments/dev.yaml) (Python and packages) |
 | Data analysis                             | NumPy, SciPy, scikit-learn, statsmodels, pandas, openpyxl, xlrd, PyArrow                                                                                      | [dev.yaml](.devcontainer/environments/dev.yaml)                                                                           |
 | Visualization and export                  | Matplotlib, Plotly, Altair, seaborn, Kaleido, vl-convert-python, Chromium                                                                                     | [Dockerfile](.devcontainer/Dockerfile) (Chromium), [dev.yaml](.devcontainer/environments/dev.yaml) (Python packages)      |
@@ -50,7 +50,7 @@ The environments live in `$HOME/.conda/envs/` on the home volume, so they persis
 
 ### Node.js
 
-Node.js is managed by `nvm`. The image provides the default Node.js version. Project-local npm packages survive rebuilds when installed in the mounted project folder. Node.js versions added through `nvm` do not.
+After container creation, [post-create.sh](.devcontainer/post-create.sh) installs nvm and Node.js if needed. nvm and its installed Node.js versions live in `~/.nvm` on the home volume and survive rebuilds. Project-local npm packages live in the mounted project folder.
 
 ## Coding agent configuration
 
@@ -83,11 +83,11 @@ The named volume `${devcontainerId}-vscode-home` is mounted at `/home/vscode`.
 
 ### What survives a rebuild
 
-| Location           | Mount type                     | What it contains                                     |
-| ------------------ | ------------------------------ | ---------------------------------------------------- |
-| The project folder | Bind mount of the host project | Source files and results saved in the workspace      |
-| `/home/vscode`     | Docker-managed named volume    | Conda environments, Git settings, and user tool data |
+| Location           | Mount type                     | What it contains                                                       |
+| ------------------ | ------------------------------ | ---------------------------------------------------------------------- |
+| The project folder | Bind mount of the host project | Source files and results saved in the workspace                        |
+| `/home/vscode`     | Docker-managed named volume    | Conda environments, Node.js versions, Git settings, and user tool data |
 
 ## Notes
 
-- The UID of the `vscode` user in the contains is updated to the UID of the host user using `updateRemoteUserUID` in `devcontainer.json`.  This allows the `vscode` user to write to host workspace folder.
+- On Linux, `updateRemoteUserUID` in `devcontainer.json` updates the UID and GID of the `vscode` user in the container to match the host user. This helps the `vscode` user write to the host workspace folder.
