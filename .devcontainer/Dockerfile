@@ -44,3 +44,7 @@ ENV PATH=/opt/conda/bin:$PATH
 
 # post-create.sh installs Node and sets this link in the home volume.
 ENV PATH=/home/vscode/.nvm/default-bin:$PATH
+
+## Default runtime user
+
+USER vscode

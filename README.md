@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This Dev Container template sets up a container for coding agents and development tools. It provides a _baseline_ for agent isolation, not reproducible builds or strict sandboxing.
+This Dev Container template sets up a container for coding agents and development tools. It provides a _baseline_ for agent isolation, not reproducible builds or strict sandboxing. See [Security](#security) for details.
 
 The [development environment](#development-environment) table lists what’s included and where to configure it.
 
@@ -79,7 +79,7 @@ Default agent access includes, but is not limited to:
 - Writing to the container’s persistent home volume
 - Accessing the Internet
 
-The template does not grant `sudo` access to the `vscode` user.
+The container runs as the non-root `vscode` user by default. The template does not grant this user `sudo` access.
 
 ## Notes
 
