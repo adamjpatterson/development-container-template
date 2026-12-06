@@ -37,8 +37,6 @@ Copy files into the project folder on your host. The same folder is mounted as t
 
 ## Development environment
 
-Add system packages in the [Dockerfile](.devcontainer/Dockerfile) and rebuild the container.
-
 | Area                                      | Included tools and packages                                                                                                                                   | Where to configure                                                                                                                     |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Shell and system                          | Bash, Bash completion, CA certificates, curl, sudo, shadow-utils, findutils, procps-ng, hostname, which, util-linux, less, file, and the English UTF-8 locale | [Dockerfile](.devcontainer/Dockerfile)                                                                                                 |
